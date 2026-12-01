@@ -191,6 +191,14 @@ textarea.fld{min-height:88px;resize:vertical;line-height:1.7}
   background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
   color:#b6c2d3;cursor:pointer;transition:all .16s}
 .opt.sel{background:#e6b45e;color:#2c1f08;border-color:#e6b45e;font-weight:800}
+.nfT{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 13px;margin-bottom:8px;cursor:pointer;background:#0e1420}
+.nfT.sel{border-color:#e6b45e;background:rgba(230,180,94,.09)}
+.nfT b{font-size:13px}.nfT .rd{font-size:11px;color:#8b98ab;margin-top:3px;line-height:1.7;font-weight:600}
+.nfR{border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#0e1420}
+.nfR .h{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:13px}
+.nfR .m{font-size:11px;color:#8b98ab;margin-top:4px;line-height:1.8}
+.nfR .s{margin-top:7px;padding:8px 10px;border-radius:9px;background:#18212f;font-size:12px;line-height:1.7}
+.nfR .s b{display:block;font-size:12.5px;margin-bottom:2px}
 
 /* صحة النظام */
 .hRow{display:flex;align-items:center;gap:10px;padding:10px 2px;
@@ -315,6 +323,7 @@ textarea.fld{min-height:88px;resize:vertical;line-height:1.7}
 
       <div class="navGrp">التواصل</div>
       <div class="navItem" data-p="alerts"><span class="ni">🔔</span>التنبيهات</div>
+      <div class="navItem" data-p="notify"><span class="ni">📨</span>رسائل الطقس</div>
       <div class="navItem" data-p="news"><span class="ni">📢</span>الأخبار العاجلة</div>
       <div class="navItem" data-p="reports"><span class="ni">👁</span>الرصدات<span class="nb" id="badgeRep" style="display:none">0</span></div>
       <div class="navItem" data-p="gallery"><span class="ni">📷</span>معرض الأجواء<span class="nb" id="badgeGal" style="display:none">0</span></div>
@@ -625,6 +634,53 @@ textarea.fld{min-height:88px;resize:vertical;line-height:1.7}
           <div class="note" style="margin-top:9px">
             ⚠️ يتجاوز السقف اليومي وساعات الصمت — استخدمه للضرورة فقط.
           </div>
+        </div>
+      </section>
+
+
+      <!-- 📨 رسائل الطقس -->
+      <section class="sec" data-s="notify">
+        <div class="pageHead">
+          <div class="pageTitle">رسائل الطقس الجاهزة</div>
+          <div class="pageSub">تذكير لطيف بالتطبيق: اختر رسالة ودولًا، وأرقام الطقس تُملأ تلقائيًا من الطقس الحالي عند موقع كل مشترك</div>
+        </div>
+
+        <div class="kpiGrid" id="nfKpi"></div>
+
+        <div class="card">
+          <h3>١ · اختر الرسالة<small>النص قالب ثابت، لا ارتجال</small></h3>
+          <div id="nfTpl"><div class="note">جارٍ التحميل…</div></div>
+        </div>
+
+        <div class="card">
+          <h3>٢ · اختر الدول<small>تعتمد دولة المشترك المحفوظة مع اشتراكه</small></h3>
+          <div class="opts" id="nfCc"></div>
+        </div>
+
+        <div class="card">
+          <h3>٣ · الصوت</h3>
+          <div class="opts" id="nfSnd">
+            <span class="opt sel" data-v="0">🔕 صامت (الافتراضي)</span><span class="opt" data-v="1">🔔 بصوت</span>
+          </div>
+          <div class="note" style="margin-top:8px">الصامت يظهر في شريط الإشعارات بلا رنين، وهو أقل إزعاجًا وأقل سببًا لإيقاف الإشعارات.</div>
+        </div>
+
+        <div class="card">
+          <h3>٤ · معاينة ثم إرسال</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn ghost" id="bNfPrev" style="flex:1;min-width:130px;padding:11px">👁 معاينة المستلمين</button>
+            <button class="btn ghost" id="bNfTest" style="flex:1;min-width:130px;padding:11px">📱 جرّب على جهازي</button>
+          </div>
+          <div id="nfPrev" style="margin-top:12px"></div>
+          <button class="btn gold" id="bNfSend" style="width:100%;margin-top:6px" disabled>📨 إرسال</button>
+          <div class="note" style="margin-top:9px">
+            لا إرسال قبل معاينة. تُحترم ساعات صمت كل مشترك، ولا تصل رسالة تذكير لنفس الشخص أكثر من مرة كل ١٨ ساعة. الإرسال لا يمسّ التنبيهات الرسمية ولا ينتحل جهة.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>آخر الإرسالات</h3>
+          <div id="nfLog"><div class="note">—</div></div>
         </div>
       </section>
 
@@ -1027,6 +1083,7 @@ function goPage(p){
   if(p==='feedback')loadFeedback();
   if(p==='abuse')loadAbuse();
   if(p==='alerts')loadAlerts();
+  if(p==='notify')loadNotify();
   if(p.indexOf('nx')===0)renderNX(p);
  if(p==='news')loadNews();
  if(p==='fusion')renderFusion();
@@ -1048,6 +1105,7 @@ for(var g=0;g<gos.length;g++)
 /* ═══════ البحث الشامل ═══════ */
 var SEARCH_MAP=[
   {q:'تبويب ترتيب صفحات تنقل',p:'tabs',t:'🧭 التبويبات',d:'ترتيب وإخفاء'},
+  {q:'رسائل طقس اشعارات دول تذكير ارسال جاهزة العراق الهند',p:'notify',t:'📨 رسائل الطقس',d:'إرسال حسب الدولة'},
   {q:'مكون بطاقة ترتيب رئيسية',p:'blocks',t:'🧩 المكوّنات',d:'صفحة الآن'},
   {q:'شريط سفلي أيقونات تبويب اسفل',p:'dock',t:'📱 الشريط السفلي',d:'ترتيب وإخفاء'},
   {q:'ميزة تشغيل إطفاء',p:'features',t:'⚡ الميزات',d:'تشغيل وإطفاء'},
@@ -1796,6 +1854,130 @@ $('bAlSend').onclick=function(){
   $('mTitle').value='';$('mBody').value='';
   loadAlerts();
  });
+};
+
+/* ═══════ رسائل الطقس الجاهزة ═══════ */
+var NF={tpl:'now',all:true,cc:{},sound:false,aud:null,prev:null,armed:0};
+var NF_DN=null;
+var NF_WHY={noloc:'بلا موقع',nowx:'تعذّر الطقس',filter:'الشرط لا ينطبق',quiet:'ساعات صمت',gap:'وصلته رسالة مؤخرًا'};
+function nfName(cc){
+ if(cc==='xx')return 'غير محدّدة';
+ try{if(!NF_DN)NF_DN=new Intl.DisplayNames(['ar'],{type:'region'});return NF_DN.of(cc.toUpperCase())||cc.toUpperCase();}
+ catch(e){return cc.toUpperCase();}
+}
+function nfFlag(cc){
+ if(cc==='xx')return '🌐';
+ try{return String.fromCodePoint.apply(null,cc.toUpperCase().split('').map(function(c){return 127397+c.charCodeAt(0);}));}
+ catch(e){return '';}
+}
+function nfPicked(){return Object.keys(NF.cc).filter(function(k){return NF.cc[k];});}
+function nfReset(){ /* أي تغيير يُبطل المعاينة السابقة */
+ NF.prev=null;NF.armed=0;
+ $('nfPrev').innerHTML='';
+ var b=$('bNfSend');b.disabled=true;b.innerHTML='📨 إرسال';
+}
+function loadNotify(){
+ api('/admin/notify/audience').then(function(r){
+  if(r.error){toast('تعذّر الجلب: '+r.error,true);return;}
+  NF.aud=r;
+  $('nfKpi').innerHTML=kpi(r.total,'مشترك بالإشعارات')+kpi(r.withLoc,'بموقع محدّد')+kpi(r.countries.length,'دولة');
+  nfRenderTpl();nfRenderCc();nfRenderLog();nfReset();
+ });
+}
+function nfRenderTpl(){
+ var h='';
+ NF.aud.templates.forEach(function(t){
+  h+='<div class="nfT'+(t.id===NF.tpl?' sel':'')+'" data-t="'+esc(t.id)+'"><b>'+esc(t.icon)+' '+esc(t.name)+'</b>'
+   +'<div class="rd">'+esc(t.desc)+'</div></div>';
+ });
+ $('nfTpl').innerHTML=h;
+ var els=$('nfTpl').querySelectorAll('.nfT');
+ for(var i=0;i<els.length;i++)els[i].onclick=function(){NF.tpl=this.getAttribute('data-t');nfRenderTpl();nfReset();};
+}
+function nfRenderCc(){
+ var h='<span class="opt'+(NF.all?' sel':'')+'" data-c="all">🌍 الكل ('+NF.aud.total+')</span>';
+ NF.aud.countries.forEach(function(c){
+  h+='<span class="opt'+((!NF.all&&NF.cc[c.cc])?' sel':'')+'" data-c="'+esc(c.cc)+'">'+nfFlag(c.cc)+' '+esc(nfName(c.cc))+' ('+c.n+')</span>';
+ });
+ $('nfCc').innerHTML=h;
+ var els=$('nfCc').querySelectorAll('.opt');
+ for(var i=0;i<els.length;i++)els[i].onclick=function(){
+  var c=this.getAttribute('data-c');
+  if(c==='all'){NF.all=true;NF.cc={};}
+  else{NF.all=false;NF.cc[c]=!NF.cc[c];if(!nfPicked().length)NF.all=true;}
+  nfRenderCc();nfReset();
+ };
+}
+function nfRenderLog(){
+ var L=NF.aud.log||[];
+ if(!L.length){$('nfLog').innerHTML='<div class="note">لا إرسالات بعد.</div>';return;}
+ var names={};NF.aud.templates.forEach(function(t){names[t.id]=t.icon+' '+t.name;});
+ $('nfLog').innerHTML=L.map(function(x){
+  var d=new Date(x.t),cc=(x.countries==='all')?'الكل':x.countries.map(nfName).join('، ');
+  return '<div class="rowSw"><span>'+esc(names[x.tpl]||x.tpl)+'<div class="rd">'+esc(cc)+' · '+(x.sound?'بصوت':'صامت')+' · '
+   +d.toLocaleString('ar-OM',{dateStyle:'medium',timeStyle:'short'})+'</div></span>'
+   +'<span style="margin-inline-start:auto;font-weight:800">'+x.sent+'/'+x.will+'</span></div>';
+ }).join('');
+}
+$('nfSnd').onclick=function(e){
+ var t=e.target.closest?e.target.closest('.opt'):null;if(!t)return;
+ NF.sound=t.getAttribute('data-v')==='1';
+ var o=$('nfSnd').querySelectorAll('.opt');
+ for(var i=0;i<o.length;i++)o[i].className='opt'+(o[i]===t?' sel':'');
+ nfReset();
+};
+function nfTargets(){return NF.all?'all':nfPicked();}
+$('bNfPrev').onclick=function(){
+ var b=this;b.disabled=true;b.innerHTML='جارٍ الحساب…';
+ api('/admin/notify/send',{tpl:NF.tpl,countries:nfTargets(),dry:true}).then(function(r){
+  b.disabled=false;b.innerHTML='👁 معاينة المستلمين';
+  if(r.error){toast(r.error,true);return;}
+  NF.prev=r;NF.armed=0;
+  var h='';
+  r.rows.forEach(function(x){
+   var sk=Object.keys(x.skip).filter(function(k){return x.skip[k]>0;}).map(function(k){return NF_WHY[k]+' '+x.skip[k];}).join(' · ');
+   h+='<div class="nfR"><div class="h"><span>'+nfFlag(x.cc)+' '+esc(nfName(x.cc))+'</span>'
+    +'<span style="color:'+(x.will?'#6fd39b':'#8b98ab')+'">سيصل '+x.will+' من '+x.subs+'</span></div>'
+    +(sk?'<div class="m">لن يصل: '+esc(sk)+'</div>':'')
+    +(x.sample?'<div class="s"><b>'+esc(x.sample.title)+'</b>'+esc(x.sample.body)+'</div>'
+     :'<div class="m">لا مثال: لا مستلم مطابق في هذه الدولة الآن.</div>')
+    +'</div>';
+  });
+  h+='<div class="note" style="margin:4px 0 10px">الأمثلة نصوص حقيقية بطقس الآن عند أول مستلم في كل دولة.</div>';
+  $('nfPrev').innerHTML=h;
+  var s=$('bNfSend');
+  if(r.will>0&&r.will<=r.max){s.disabled=false;s.innerHTML='📨 إرسال إلى '+r.will+' مشترك';}
+  else{s.disabled=true;s.innerHTML=r.will?('أكثر من الحد ('+r.max+') — اختر دولًا أقل'):'لا مستلمين الآن';}
+ });
+};
+$('bNfSend').onclick=function(){
+ var b=this,r=NF.prev;if(!r||!r.will)return;
+ if(!NF.armed){ /* ضغطة أولى = تسليح، الثانية = إرسال */
+  NF.armed=Date.now();b.innerHTML='⚠️ اضغط مرة أخرى للتأكيد: إرسال إلى '+r.will;
+  setTimeout(function(){if(NF.armed&&Date.now()-NF.armed>=5900){NF.armed=0;if(NF.prev)b.innerHTML='📨 إرسال إلى '+r.will+' مشترك';}},6000);
+  return;
+ }
+ NF.armed=0;b.disabled=true;b.innerHTML='جارٍ الإرسال…';
+ api('/admin/notify/send',{tpl:NF.tpl,countries:nfTargets(),dry:false,expect:r.will,sound:NF.sound}).then(function(x){
+  if(x.error){toast(x.error,true);nfReset();return;}
+  toast('أُرسل إلى '+x.sent+' مشترك'+(x.failed?(' · فشل '+x.failed):''));
+  loadNotify();
+ });
+};
+$('bNfTest').onclick=function(){
+ var b=this;
+ if(!('serviceWorker' in navigator)){toast('هذا المتصفح لا يدعم الإشعارات',true);return;}
+ b.disabled=true;
+ navigator.serviceWorker.getRegistration().then(function(reg){
+  return reg&&reg.pushManager?reg.pushManager.getSubscription():null;
+ }).then(function(sub){
+  if(!sub){b.disabled=false;toast('هذا المتصفح غير مشترك في الإشعارات. افتح نفاف هنا وفعّلها أولًا',true);return;}
+  api('/admin/notify/test',{tpl:NF.tpl,endpoint:sub.endpoint,sound:NF.sound}).then(function(r){
+   b.disabled=false;
+   if(r.error){toast(r.error,true);return;}
+   toast('أُرسلت لجهازك: '+esc(r.title)+(r.matched===false?'<br>(الشرط غير منطبق عندك الآن، أُرسلت للتجربة)':''));
+  });
+ }).catch(function(){b.disabled=false;toast('تعذّرت التجربة',true);});
 };
 
 /* ═══════ الاشتراكات ═══════ */

@@ -20,6 +20,7 @@ import { handleOfficial, officialAlerts } from './official.js';
 import { radarScan, frames as radarFrames, makeTileCache, sampleAt, mmh } from './radar.js';
 import { cellsAround, etaFor } from './tracker.js';
 import { regionMotion, nowcastAt } from './nowcast.js';
+import { handleNotify } from './notify.js';
 export { Presence } from './presence.js';
 
 const MODELS = 'ecmwf_ifs025,gfs_seamless,icon_seamless';
@@ -1610,6 +1611,10 @@ export default {
       await env.NAFAF_KV.put('alerts', JSON.stringify(b.cfg));
       return json({ ok: true });
     }
+    /* ★ رسائل الطقس الجاهزة بالدول (notify.js) */
+    if (url.pathname.startsWith('/admin/notify/') && request.method === 'POST')
+      return handleNotify(request, url, env, { json, checkPass, sendPush, getAlertCfg, inQuiet, fetchCells, wxName, isEn });
+
     /* ★ تنبيه يدوي فوري لكل المشتركين */
     if (url.pathname === '/admin/alerts/send' && request.method === 'POST') {
       const b = await request.json();
