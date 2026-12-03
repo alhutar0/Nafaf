@@ -2033,6 +2033,7 @@ body.v2.wide #ovSet .modal{top:50%;bottom:auto;transform:translateY(-50%);max-he
  <div class="sHead"><button class="backBtn" id="fbCloseBtn"><span>‹</span><b id="fbBackTx">رجوع</b></button></div>
  <div id="fbBody"></div></div>
 <div class="obWrap" id="obWrap"><div class="obCard"><div id="obBody"></div></div></div>
+<div class="obWrap" id="npWrap" style="z-index:151"><div class="obCard"><div id="npBody"></div></div></div>
 <div class="sheet" id="docSheet"><div class="sh-grip"></div>
  <div class="sHead"><button class="backBtn" id="docCloseBtn"><span>‹</span><b id="docBackTx">رجوع</b></button></div>
  <div id="docBody"></div></div>
@@ -11372,14 +11373,15 @@ function wireWorld(){
 /* ============================================================
  الوضع السينمائي — برق وصوت واهتزاز
  ⚠️⚠️ ضوابط أمان إلزامية مكتوبة في الكود لا في النية:
- ١) مطفأ افتراضيًا — لا يعمل إلا بموافقة صريحة من المستخدم.
+ ١) (3 Dec 2026) الوميض مفعّل افتراضيًا لمن لم يختر — ومن أطفأه يبقى مطفأً.
+    الصوت والاهتزاز يبقيان مطفأين افتراضيًا ولا يعملان إلا بموافقة صريحة.
  ٢) يحترم «تقليل الحركة» على مستوى النظام دائمًا.
  ٣) الوميض: مرة كل ٧ ثوانٍ على الأقل بتدرّج ناعم.
  معيار WCAG يمنع أكثر من ٣ ومضات/ثانية — نحن أبطأ منه ٢١ ضعفًا.
  ٤) الشدّة القصوى ٢٨٪ لا بياض كامل.
  ٥) الصوت مولّد رياضيًا (Web Audio) — لا ملفات لا تراخيص.
  ============================================================ */
-var CINEMA=stGet('cinema')==='1';
+var CINEMA=stGet('cinema')!=='0';
 var CIN_SOUND=stGet('cin_sound')==='1';
 var CIN_VIBE=stGet('cin_vibe')==='1';
 var cinTimer=null, audioCtx=null, rainNode=null, rainGain=null;
@@ -11790,6 +11792,7 @@ function sendHeartbeat(){
 /* الشريط اللطيف — يُسأل مرتين فقط طوال العمر */
 function maybeAskPush(){
  if(PUSH_ON||!pushSupported()||!PUSH_URL)return;
+ if(typeof npCanAsk==='function'&&npCanAsk())return; /* ★ بطاقة الإشعارات الأولى لها الأولوية — لا سؤالين معًا */
  var asked=PUSH_ASKED?parseInt(PUSH_ASKED,10):0;
  var times=parseInt(stGet('push_times')||'0',10);
  if(times>=2)return; /* سألنا مرتين — كفى */
@@ -12360,6 +12363,100 @@ function widgetStop(){
  toast(['وقّفنا الودجت','تم إيقاف الودجت','Widget off'][LI()]);
 }
 function widgetToggle(){ WIDGET.on?widgetStop():widgetStart(); }
+
+/* ★★★ بطاقة تفعيل الإشعارات الأولى (3 Dec 2026) ★★★
+   تظهر في وسط الشاشة مرة واحدة: «تفعيل» أو «تخطّي».
+   ضوابط Google Play و Android 13+ (مكتوبة في الكود):
+    • إذن النظام لا يُطلب إلا بعد ضغطة «تفعيل» — لا طلب مفاجئ عند الفتح.
+    • «تخطّي» ظاهر بوضوح، ولا نعيد السؤال تلقائيًا بعده أبدًا (لا إلحاح).
+    • الودجت (إشعار طقس صامت دائم) خيار ظاهر مفعّل مسبقًا، يلغيه المستخدم قبل الموافقة.
+    • لا اشتراك ولا ودجت بلا موافقة صريحة على إذن النظام.
+    • لا تظهر فوق شاشة التعريف ولا فوق طلب إذن الموقع. */
+var NP_W=true,NP_T=0;
+function npCanAsk(){
+ try{
+  if(stGet('np_asked')==='1'||stGet('agreed_v1')!=='1')return false;
+  if(typeof Notification==='undefined'||!('serviceWorker' in navigator)||!('PushManager' in window))return false;
+  if(Notification.permission!=='default')return false;
+  if(PUSH_ON)return false;
+  return true;
+ }catch(e){return false;}
+}
+function npClose(){
+ try{stSet('np_asked','1');
+  /* ★ تُحسب سؤالًا من أسئلة الشريط: لا يعود الشريط قبل أسبوع، ومرة واحدة فقط بعدها */
+  stSet('push_asked',String(Date.now()));stSet('push_times',String(parseInt(stGet('push_times')||'0',10)+1));}catch(e){}
+ var w=$("npWrap");if(!w)return;w.className='obWrap on gone';
+ setTimeout(function(){w.className='obWrap';},460);
+}
+function npWidgetOn(){
+ var n=0;(function tryIt(){
+  if(WIDGET.on)return;
+  if(typeof W!=='undefined'&&W){widgetStart();return;}
+  if(++n<20)setTimeout(tryIt,2000);
+ })();
+}
+function npShow(){
+ if(!npCanAsk())return;
+ try{var pb=document.getElementById('pushBar');if(pb)pb.className='installBar';}catch(e){}
+ var ob=$("obWrap");if(ob&&/\bon\b/.test(ob.className)&&!/gone/.test(ob.className))return;
+ var w=$("npWrap"),el=$("npBody");if(!w||!el)return;
+ el.innerHTML='<div class="ob-ic">🔔</div>'+
+  '<div class="ob-t">'+pick('خلّك أول من يدري','كن أول من يعلم','Be the first to know')+'</div>'+
+  '<div class="ob-b" style="text-align:start;line-height:1.9">'+pick(
+   'فعّل الإشعارات ويوصلك:<br>• تنبيه قبل ما يوصل المطر لموقعك<br>• التحذيرات الرسمية لبلدك كما هي<br>• طقسك في شريط الإشعارات',
+   'فعّل الإشعارات ليصلك:<br>• تنبيه قبل وصول المطر إلى موقعك<br>• التحذيرات الرسمية لبلدك كما هي<br>• طقسك في شريط الإشعارات',
+   'Turn on notifications to get:<br>• An alert before rain reaches your spot<br>• Official warnings for your country, word for word<br>• Your weather in the notification bar')+'</div>'+
+  '<label class="ob-agree" id="npW"><span class="ob-box'+(NP_W?' on':'')+'" id="npWBox"></span>'+
+   pick('اعرض طقسي في شريط الإشعارات (ودجت صامت)','اعرض طقسي في شريط الإشعارات (ودجت صامت)','Show my weather in the notification bar (silent widget)')+'</label>'+
+  '<button class="shbtn gold" id="npYes">'+pick('تفعيل','تفعيل','Turn on')+'</button>'+
+  '<button class="shbtn ghost" id="npNo">'+pick('تخطّي','تخطّي','Skip')+'</button>'+
+  '<div class="ob-links">'+pick('تقدر تغيّرها أي وقت من الإعدادات','يمكنك تغييرها في أي وقت من الإعدادات','You can change this anytime in Settings')+'</div>';
+ w.className='obWrap on';
+ $("npW").onclick=function(e){e.preventDefault();NP_W=!NP_W;$("npWBox").className='ob-box'+(NP_W?' on':'');};
+ $("npNo").onclick=function(){npClose();};
+ $("npYes").onclick=function(){
+  this.disabled=true;
+  try{stSet('np_asked','1');}catch(e){}
+  var p=null;try{p=Notification.requestPermission();}catch(e){}   /* ★ داخل لمسة المستخدم مباشرة */
+  Promise.resolve(p).then(function(perm){
+   perm=perm||Notification.permission;
+   npClose();
+   if(perm!=='granted'){
+    toast(pick('ما تفعّلت الإشعارات — تقدر تفعّلها من الإعدادات','لم تُفعَّل الإشعارات؛ يمكنك تفعيلها من الإعدادات','Notifications are off — you can turn them on in Settings'),true);
+    return;
+   }
+   if(NP_W)npWidgetOn(); else try{stSet('widget','0');}catch(e){}
+   pushSubscribe().then(function(r){
+    if(r&&r.ok)setTimeout(function(){toast(pick('تم! بيوصلك تنبيه قبل المطر','تم تفعيل التنبيهات','Done! You will be alerted before rain'));},NP_W?2600:0);
+    else if(r&&r.why)toast(r.why,true);
+   });
+  });
+ };
+}
+/* ينتظر حتى يُحسم إذن الموقع (أو ٣٠ ثانية) ثم يعرض البطاقة */
+function npSchedule(delay){
+ setTimeout(function tick(){
+  if(!npCanAsk())return;
+  var go=function(){npShow();};
+  try{
+   if(navigator.permissions&&navigator.permissions.query){
+    navigator.permissions.query({name:'geolocation'}).then(function(st){
+     if(st.state==='prompt'&&++NP_T<20)setTimeout(tick,1500);else go();
+    },go);
+    return;
+   }
+  }catch(e){}
+  go();
+ },delay);
+}
+(function(){
+ if(stGet('agreed_v1')==='1')npSchedule(9000);   /* مستخدم سابق لم يُسأل بعد: مرة واحدة */
+ else document.addEventListener('click',function h(e){
+  var t=e.target&&e.target.closest&&e.target.closest('#obDone');
+  if(t&&!t.disabled){document.removeEventListener('click',h,true);npSchedule(2500);}
+ },true);
+})();
 
 /* ★ التحديث الدوري — كل نصف ساعة */
 function widgetLoop(){
@@ -13225,6 +13322,12 @@ setTimeout(function(){
  try{
   if(stGet('widget')==='1'&&widgetSupported()&&Notification.permission==='granted'){
    WIDGET.on=true; widgetShow(); widgetLoop();
+  }
+  /* ★ (3 Dec 2026) مشترك سابق لم يختر للودجت شيئًا: نشغّله مرة واحدة ونخبره كيف يوقفه */
+  else if(stGet('widget')==null&&PUSH_ON&&widgetSupported()&&Notification.permission==='granted'&&W){
+   WIDGET.on=true; try{stSet('widget','1');}catch(e){}
+   widgetShow(); widgetLoop(); try{widgetPaint();}catch(e){}
+   toast(pick('شغّلنا ودجت الطقس في شريط الإشعارات — توقفه من الإعدادات','تم تشغيل ودجت الطقس؛ يمكنك إيقافه من الإعدادات','Weather widget is on in your notification bar — turn it off in Settings'));
   }
  }catch(e){}
 },6000);
