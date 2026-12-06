@@ -1004,6 +1004,10 @@ input[type=range].tlr::-moz-range-thumb{width:22px;height:22px;border-radius:50%
 .anim .r1{animation:spRing 1.9s cubic-bezier(.15,.7,.35,1) 1s forwards}
 .anim .r2{animation:spRing 2.1s cubic-bezier(.15,.7,.35,1) 1.16s forwards}
 .anim .r3{animation:spRing 2.3s cubic-bezier(.15,.7,.35,1) 1.34s forwards}
+.sp-icon{position:absolute;left:50%;top:-20px;width:132px;height:132px;margin-left:-66px;border-radius:30px;box-shadow:0 14px 40px rgba(0,0,0,.45);opacity:0}
+.anim .sp-icon{animation:spIcon .7s cubic-bezier(.2,1.4,.4,1) 1.0s forwards}
+.noanim .sp-icon{opacity:1;animation:none}
+@keyframes spIcon{0%{opacity:0;transform:scale(.55)}100%{opacity:1;transform:scale(1)}}
 .sp-word{text-align:center;opacity:0}
 .anim .sp-word{animation:spWord .85s cubic-bezier(.2,.9,.3,1) 1.42s forwards}
 .sp-ar,.sp-en{display:block;font-weight:800}
@@ -1946,6 +1950,7 @@ body.v2.wide #ovSet .modal{top:50%;bottom:auto;transform:translateY(-50%);max-he
 <!-- ═══════ شاشة الافتتاح: قطرة نفاف ═══════ -->
 <div id="splash" class="splash">
  <div class="sp-stage">
+ <img class="sp-icon" src="icons/brand-icon-360.png" alt="" width="132" height="132">
  <div class="sp-drop"></div>
  <div class="sp-ring r1"></div>
  <div class="sp-ring r2"></div>
@@ -1956,7 +1961,8 @@ body.v2.wide #ovSet .modal{top:50%;bottom:auto;transform:translateY(-50%);max-he
  <span class="sp-en">NAFAF</span>
  <span class="sp-ar">نفاف</span>
  </div>
- <div class="sp-tag">طقسك بين يديك بلسان أهلك</div>
+ <div class="sp-tag" id="spTag">طقسك بين يديك بلسان أهلك</div>
+ <script>try{var _l=localStorage.getItem('lang');if(_l==='en'||(!_l&&!/^ar/i.test(navigator.language||''))){var _t=document.getElementById('spTag');_t.textContent='Know before it rains';_t.style.letterSpacing='2px';document.querySelector('.sp-ar').style.display='none';}else{var _e=document.querySelector('.sp-en'),_a=document.querySelector('.sp-ar');_e.style.fontSize='18px';_e.style.letterSpacing='7px';_e.style.color='#e6b45e';_a.style.fontSize='40px';_a.style.color='#fff';_a.parentNode.insertBefore(_a,_e);}}catch(e){}</script>
 </div>
 
 <div id="skyScene" aria-hidden="true"></div>
@@ -8487,7 +8493,7 @@ function fitWidget(){
     body:'⏱ '+fitFmtTime(FIT.elapsed)+' · 🔥 '+Math.round(FIT.kcal)+' '+['سعرة','سعرة','kcal'][L]+
      ' · ⛰ +'+Math.round(FIT.gain)+' '+['م','م','m'][L],
     tag:'nafaf-widget',renotify:false,silent:true,requireInteraction:true,
-    dir:'rtl',lang:'ar',icon:'icons/icon-192.png',badge:'icons/icon-96.png',
+    dir:'rtl',lang:'ar',icon:'icons/icon-192.png',badge:'icons/badge-96.png',
     data:{url:'./?tab=fit',widget:true}});
   }).catch(function(){});
  }catch(e){}
@@ -12312,7 +12318,7 @@ function widgetShow(){
     silent:true,             /* ★ بلا صوت — ليس تنبيهًا */
     requireInteraction:true, /* ★ لا يختفي تلقائيًا */
     dir:'rtl', lang:'ar',
-    badge:'icons/icon-96.png',
+    badge:'icons/badge-96.png',
     icon:'icons/icon-192.png',
     data:{url:'./', widget:true}
    }).then(function(){

@@ -6,7 +6,7 @@
       على حذف النسخة القديمة تلقائيًا دون أي إجراء من المستخدم.
    ============================================================ */
 
-var CACHE = 'nafaf-v63';
+var CACHE = 'nafaf-v64';
 var STATE = 'nafaf-state';   /* موقع المستخدم ولغته للفحص في الخلفية — لا يُمسح مع التحديث */   /* رُفع الرقم — يمسح كل ذاكرة v1 القديمة تلقائيًا */
 
 self.addEventListener('install', function (e) {
@@ -103,7 +103,7 @@ self.addEventListener('message', function (e) {
         silent: true,
         requireInteraction: true,
         dir: 'auto',
-        badge: 'icons/icon-96.png',
+        badge: 'icons/badge-96.png',
         icon: 'icons/icon-192.png',
         data: { url: './', widget: true }
       })
@@ -140,7 +140,7 @@ self.addEventListener('push', function (e) {
     /* تحديث الودجت والتطبيق مغلق: نفس الوسم = يستبدل بلا صوت */
     e.waitUntil(self.registration.showNotification(d.title || 'نفاف', {
       body: d.body || '', tag: 'nafaf-widget', renotify: false, silent: true, requireInteraction: true,
-      dir: 'auto', badge: 'icons/icon-96.png', icon: 'icons/icon-192.png', data: { url: './', widget: true }
+      dir: 'auto', badge: 'icons/badge-96.png', icon: 'icons/icon-192.png', data: { url: './', widget: true }
     }));
     return;
   }
@@ -153,7 +153,7 @@ self.addEventListener('push', function (e) {
     dir: 'auto',
     lang: /^(ar|en|fr|de|ur|hi|bn|msa)$/.test(d.lang || '') ? (d.lang === 'msa' ? 'ar' : d.lang) : 'ar',
     icon: 'icons/icon-192.png',
-    badge: 'icons/icon-96.png',
+    badge: 'icons/badge-96.png',
     timestamp: d.ts || Date.now(),
     data: { url: d.url || './' }
   };
@@ -184,7 +184,7 @@ function skyCheck() {
         var title = Math.round(c.temperature_2m) + '° · ' + wxName(st, c.weather_code) + (st.place ? ' · ' + st.place : '');
         var body = tx(st, 'يحس ', 'المحسوسة ', 'Feels ') + Math.round(c.apparent_temperature) + '° · ' + tx(st, 'رياح ', 'رياح ', 'Wind ') + Math.round(c.wind_speed_10m) + tx(st, ' كم/س', ' كم/س', ' km/h');
         if (soon >= 0) body += '\n🌧️ ' + tx(st, 'مطر متوقع خلال ', 'مطر متوقع خلال ', 'Rain expected in ') + (soon * 15 || 15) + tx(st, ' دقيقة', ' دقيقة', ' min');
-        jobs.push(self.registration.showNotification(title, { body: body, tag: 'nafaf-widget', renotify: false, silent: true, requireInteraction: true, dir: 'auto', badge: 'icons/icon-96.png', icon: 'icons/icon-192.png', data: { url: './', widget: true } }));
+        jobs.push(self.registration.showNotification(title, { body: body, tag: 'nafaf-widget', renotify: false, silent: true, requireInteraction: true, dir: 'auto', badge: 'icons/badge-96.png', icon: 'icons/icon-192.png', data: { url: './', widget: true } }));
       }
       /* مطر خلال ساعة ولم يبدأ بعد: إشعار واحد كل ٣ ساعات كحد أقصى، بنفس وسم الخادم فلا يتكرر */
       if (soon >= 1 && (c.precipitation || 0) < 0.1 && (!st.rainNote || Date.now() - st.rainNote > 3 * 3600e3)) {
@@ -192,7 +192,7 @@ function skyCheck() {
         jobs.push(writeState(st));
         jobs.push(self.registration.showNotification(tx(st, '🌦️ المطر جاي', '🌦️ المطر يقترب', '🌦️ Rain on the way'), {
           body: place + ' — ' + tx(st, 'متوقع يبدأ خلال ', 'يُتوقع أن يبدأ خلال ', 'expected to start within ') + (soon * 15) + tx(st, ' دقيقة تقريبًا.', ' دقيقة تقريبًا.', ' minutes.'),
-          tag: 'nafaf-rainSoon', renotify: true, dir: 'auto', icon: 'icons/icon-192.png', badge: 'icons/icon-96.png', vibrate: VIB.notice,
+          tag: 'nafaf-rainSoon', renotify: true, dir: 'auto', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', vibrate: VIB.notice,
           actions: [{ action: 'radar', title: tx(st, 'الرادار', 'الرادار', 'Radar') }], data: { url: './#live' }
         }));
       }
