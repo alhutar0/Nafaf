@@ -10398,11 +10398,23 @@ function futShift(m){
  var sc=Math.pow(2,LMAP.getZoom()-7);
  p.style.transform='translate('+(LMO.vx*m/60*sc).toFixed(1)+'px,'+(LMO.vy*m/60*sc).toFixed(1)+'px)';
 }
+/* ★ (6 Dec 2026) دول بلا رادار أرضي في RainViewer (متحقق منها) — نخبر المستخدم بصدق بدل خريطة فارغة */
+var NO_RADAR={iq:1,eg:1,ng:1};
+function noRadarHere(){try{return !!NO_RADAR[String(curCC()||'').toLowerCase()];}catch(e){return false;}}
+function noRadarBox(){
+ return '<div class="cov" style="border:1px solid rgba(230,180,94,.55);background:rgba(230,180,94,.10);color:#fff;font-weight:700;line-height:1.9">'+
+  '📡 '+pick('الرادار الأرضي <b>ما يغطي بلدك حاليًا</b>، فالخريطة ممكن تطلع فاضية حتى لو في مطر. البديل: طبقة <b>مطر الأقمار الصناعية</b> (متأخرة قرابة ٤ ساعات)، والتوقع ساعة بساعة، والتحذيرات الرسمية لبلدك.',
+   'الرادار الأرضي <b>لا يغطي بلدك حاليًا</b>، لذا قد تظهر الخريطة فارغة رغم الهطول. البديل: طبقة <b>هطول الأقمار الصناعية</b> (متأخرة نحو ٤ ساعات)، والتوقع الساعي، والتحذيرات الرسمية لبلدك.',
+   'Ground radar <b>does not cover your country yet</b>, so the map may look empty even when it rains. Use the <b>satellite rain</b> layer instead (about 4 h behind), the hourly forecast and your official warnings.')+
+  '<br><button class="shbtn sm gold" data-nr="imerg" style="width:auto;padding:7px 14px">'+pick('اعرض مطر الأقمار الصناعية','اعرض هطول الأقمار الصناعية','Show satellite rain')+'</button></div>';
+}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-nr]');if(!b)return;
+ LKIND='imerg';stopAnim();rmClear();gClear();libreClear();RM_GRID=null;WM_GRID=null;SM_GRID=null;renderLive();});
 function coverageNote(fail){
  var el=$("covNote");if(!el)return;
  if(fail){el.innerHTML='<div class="cov">'+pick('تعذّر جلب صور الرصد الآن. جرّب بعد قليل.','تعذّر جلب البيانات.',"Couldn't load imagery right now.")+'</div>';return;}
  if(LKIND==='radar'){
- el.innerHTML='<div class="cov">'+pick(
+ el.innerHTML=(noRadarHere()?noRadarBox():'')+'<div class="cov">'+pick(
  'آخر ساعتين رصد، وبعدها ساعة <b>متوقعة تقريبًا</b> (باهتة اللون): نحرّك آخر صورة رادار بسرعة المطر الحالية. ما فيها اشتداد ولا ضعف المطر. وإذا ما ظهر شي: إما ما في مطر أو المكان خارج تغطية الرادار.',
  'آخر ساعتين رصد، ثم ساعة <b>متوقعة تقريبية</b> (بلون باهت) بتحريك آخر صورة رادار بسرعة الهطول الحالية، دون حساب الاشتداد أو الضعف. غياب الصدى قد يعني الخروج عن تغطية الرادار.',
  'Last 2 hours observed, then an <b>approximate next hour</b> (faded): the newest radar frame slid at the current rain speed — growth and decay are not included. No echo can also mean no radar coverage.')+'</div>';
@@ -12434,6 +12446,44 @@ function npShow(){
   });
  };
 }
+/* ★★★ دعوة التقييم (6 Dec 2026) ★★★
+   ضوابط Google Play: لا مقابل ولا جائزة، ولا نطلب «خمس نجوم» بالذات، ولا نخفي شيئًا عمّن لا يقيّم.
+   تظهر لمستخدم أندرويد بعد ٤ أيام استخدام مختلفة، بعد ٢٠ ثانية من الفتح، وليست فوق بطاقة أخرى.
+   «لاحقًا» = بعد ٥ أيام استخدام أخرى (مرتين كحد أقصى) · «قيّم» أو «لا شكرًا» = لا تعود أبدًا. */
+var RATE_URL='https://play.google.com/store/apps/details?id=online.nafaf.app';
+function rateCanAsk(){
+ try{
+  if(!/Android/i.test(navigator.userAgent))return false;
+  if(stGet('rate_done')==='1'||stGet('agreed_v1')!=='1')return false;
+  if(typeof npCanAsk==='function'&&npCanAsk())return false;
+  var days=parseInt(stGet('st_total')||'0',10),next=parseInt(stGet('rate_next')||'4',10);
+  return days>=next;
+ }catch(e){return false;}
+}
+function rateShow(){
+ if(!rateCanAsk())return;
+ var busy=['obWrap','npWrap'].some(function(id){var w=$(id);return w&&/\bon\b/.test(w.className)&&!/gone/.test(w.className);});
+ if(busy||document.hidden)return;
+ var w=$("npWrap"),el=$("npBody");if(!w||!el)return;
+ el.innerHTML='<div class="ob-ic">⭐</div>'+
+  '<div class="ob-t">'+pick('عجبك نفاف؟','هل أعجبك نفاف؟','Enjoying Nafaf?')+'</div>'+
+  '<div class="ob-b">'+pick('رأيك في Google Play يساعد غيرك يلقى نفاف، ويساعدنا نعرف وين نقصّر.',
+   'تقييمك في Google Play يساعد غيرك على اكتشاف نفاف، ويساعدنا على معرفة ما يحتاج تحسينًا.',
+   'Your review on Google Play helps others find Nafaf and tells us what to improve.')+'</div>'+
+  '<button class="shbtn gold" id="rtYes">'+pick('قيّم نفاف','قيّم نفاف','Rate Nafaf')+'</button>'+
+  '<button class="shbtn ghost" id="rtLater">'+pick('لاحقًا','لاحقًا','Later')+'</button>'+
+  '<div class="ob-links"><a id="rtNo">'+pick('لا شكرًا','لا، شكرًا','No thanks')+'</a></div>';
+ w.className='obWrap on';
+ var close=function(){w.className='obWrap on gone';setTimeout(function(){w.className='obWrap';},460);};
+ $("rtYes").onclick=function(){try{stSet('rate_done','1');}catch(e){}close();
+  try{location.href='market://details?id=online.nafaf.app';}catch(e){}
+  setTimeout(function(){if(!document.hidden)try{window.open(RATE_URL,'_blank');}catch(e){}},900);};
+ $("rtLater").onclick=function(){try{var n=parseInt(stGet('rate_later')||'0',10)+1;stSet('rate_later',String(n));
+  if(n>=2)stSet('rate_done','1');else stSet('rate_next',String(parseInt(stGet('st_total')||'0',10)+5));}catch(e){}close();};
+ $("rtNo").onclick=function(){try{stSet('rate_done','1');}catch(e){}close();};
+}
+setTimeout(rateShow,20000);
+
 /* ينتظر حتى يُحسم إذن الموقع (أو ٣٠ ثانية) ثم يعرض البطاقة */
 function npSchedule(delay){
  setTimeout(function tick(){
