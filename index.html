@@ -1019,7 +1019,7 @@ input[type=range].tlr::-moz-range-thumb{width:22px;height:22px;border-radius:50%
 #splash[data-ph="night"] .nsT{color:#AFC4EA}
 #splash[data-ph="gold"] .nsMt path:first-of-type{fill:#9A8FB8}
 #splash[data-ph="gold"] .nsMt path:last-of-type{fill:#6F6A9A}
-#splash.nsp.gone{transform:none;transition:opacity .7s ease}
+#splash .nsL,#splash .nsStage,#splash .nsWord,#splash #nsFx{will-change:opacity,transform}
 .cfeed{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
 .cf-sec{font-size:10.5px;font-weight:800;color:#e6b45e;margin:10px 0 6px;letter-spacing:.02em}
 .cf-sec:first-child{margin-top:0}
@@ -1954,8 +1954,8 @@ body.v2.wide #ovSet .modal{top:50%;bottom:auto;transform:translateY(-50%);max-he
 <div id="splash" class="nsp" aria-hidden="true">
  <div class="nsL" id="nsL0"><div class="nsSky"></div><div class="nsDawn" id="nsDawn"></div><div class="nsWarm" id="nsWarm"></div></div>
  <div class="nsL" id="nsL1"><div class="nsCl" style="left:6%;top:16%;width:34vw;height:9vw"></div><div class="nsCl" style="right:4%;top:10%;width:28vw;height:8vw"></div><div class="nsCl" style="left:10%;top:62%;width:26vw;height:6vw;opacity:.55"></div></div>
- <div class="nsL"><svg class="nsMt" viewBox="0 0 1000 300" preserveAspectRatio="none"><defs><linearGradient id="nsM1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9BFE0"/><stop offset="1" stop-color="#CFDDF0"/></linearGradient><linearGradient id="nsM2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7F9CC9"/><stop offset="1" stop-color="#AFC3E2"/></linearGradient></defs><path d="M0 150 L110 80 L190 120 L300 40 L420 125 L520 75 L640 140 L760 50 L880 115 L1000 70 L1000 300 L0 300Z" fill="url(#nsM1)"/><path d="M0 220 L140 160 L260 205 L380 145 L520 215 L650 160 L790 222 L920 175 L1000 205 L1000 300 L0 300Z" fill="url(#nsM2)"/></svg></div>
- <div class="nsStage"><svg viewBox="0 0 1024 1024">
+ <div class="nsL" id="nsL2"><svg class="nsMt" viewBox="0 0 1000 300" preserveAspectRatio="none"><defs><linearGradient id="nsM1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9BFE0"/><stop offset="1" stop-color="#CFDDF0"/></linearGradient><linearGradient id="nsM2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7F9CC9"/><stop offset="1" stop-color="#AFC3E2"/></linearGradient></defs><path d="M0 150 L110 80 L190 120 L300 40 L420 125 L520 75 L640 140 L760 50 L880 115 L1000 70 L1000 300 L0 300Z" fill="url(#nsM1)"/><path d="M0 220 L140 160 L260 205 L380 145 L520 215 L650 160 L790 222 L920 175 L1000 205 L1000 300 L0 300Z" fill="url(#nsM2)"/></svg></div>
+ <div class="nsStage" id="nsStg"><svg viewBox="0 0 1024 1024">
   <defs>
    <linearGradient id="nsRingG" x1="150" y1="300" x2="874" y2="724" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3D9BFF"/><stop offset=".5" stop-color="#BFE2FF"/><stop offset=".62" stop-color="#FFE29A"/><stop offset="1" stop-color="#FF9A2E"/></linearGradient>
    <radialGradient id="nsDiscG" cx="512" cy="470" r="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".8" stop-color="#F4FAFF" stop-opacity=".62"/><stop offset="1" stop-color="#E3F0FF" stop-opacity=".5"/></radialGradient>
@@ -1981,7 +1981,7 @@ body.v2.wide #ovSet .modal{top:50%;bottom:auto;transform:translateY(-50%);max-he
   <g id="nsK1" opacity="0"><circle cx="213" cy="373" r="34" fill="#2F8CFF" opacity=".35"/><circle cx="213" cy="373" r="22" fill="#2F8CFF" stroke="#fff" stroke-width="9"/></g>
   <g id="nsK2" opacity="0"><circle cx="811" cy="651" r="34" fill="#FF9A2E" opacity=".35"/><circle cx="811" cy="651" r="22" fill="#FF9A2E" stroke="#fff" stroke-width="9"/></g>
  </svg></div>
- <div class="nsWord"><div class="nsA" id="nsA"></div><div class="nsE" id="nsE"></div><div class="nsT" id="nsT"></div></div>
+ <div class="nsWord" id="nsWd"><div class="nsA" id="nsA"></div><div class="nsE" id="nsE"></div><div class="nsT" id="nsT"></div></div>
  <canvas id="nsFx"></canvas>
 <script>
 /* ★ شاشة البداية «شروق يوم ممطر» (7 Dec 2026)
@@ -1996,7 +1996,8 @@ var EXIT={full:3.9,quick:1.25,still:.6}[MODE];
 /* لون السماء يتبع وقت المستخدم مثل خلفية نفاف: نهار · ساعة ذهبية · ليل — فتندمج البداية مع التطبيق */
 var HR=new Date().getHours(),PH=(HR>=19||HR<5)?'night':((HR<7||HR>=16)?'gold':'day');
 el.setAttribute('data-ph',PH);
-window.NF_SPLASH_MS=Math.round(EXIT*1000)+450;
+var FADE=MODE==='still'?.7:1.25; /* اندماج تدريجي */
+window.NF_SPLASH_MS=Math.round((EXIT+FADE*.6)*1000);
 var en=false;try{var l=localStorage.getItem('lang');en=l==='en'||(!l&&!/^ar/i.test(navigator.language||''))}catch(e){}
 $('nsA').textContent=en?'NAFAF':'نفاف';$('nsE').textContent=en?'نفاف':'NAFAF';$('nsT').textContent=en?'Know before it rains':'اعرف قبل أن تمطر';
 if(en){$('nsA').style.letterSpacing='.22em';$('nsA').style.direction='ltr';$('nsE').style.direction='rtl';$('nsE').style.letterSpacing='0'}
@@ -2014,7 +2015,7 @@ var parts=[],rips=[],sRip=[],T0=performance.now(),last=0,done=false,spawned=fals
 function frame(now){
  if(done)return;
  var real=(now-T0)/1000,t=MODE==='full'?real*1.25:(MODE==='quick'?2.05+real*1.7:9);
- var rate=MODE==='full'?(real<2.9?.55:(real<3.9?4.5:0)):(MODE==='quick'?(real<.35?.4:(real<1.2?3.2:0)):0);
+ var rate=fadeAt>=0?0:MODE==='full'?(real<2.9?.55:(real<3.9?4.5:0)):(MODE==='quick'?(real<.35?.4:(real<1.2?3.2:0)):0);
  for(var q=0;q<rate;q++)if(Math.random()<rate-q)parts.push({x:Math.random()*W*1.1,y:-20,vy:13+Math.random()*7,ty:H*(.78+Math.random()*.2),l:12+Math.random()*14});
  $('nsDawn').style.opacity=(1-eio(pr(t,.1,1.9))).toFixed(3);$('nsWarm').style.opacity=eo(pr(t,.6,2.2)).toFixed(3);
  ring.setAttribute('stroke-dashoffset',(CIRC*(1-eio(pr(t,.35,1.75)))).toFixed(1));
@@ -2039,7 +2040,18 @@ function frame(now){
  parts=parts.filter(function(p){p.y+=p.vy;if(p.y>=p.ty){rips.push({x:p.x,y:p.ty,t:0});return false}cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-1.5,p.y-p.l);cx.stroke();return true});
  rips=rips.filter(function(r){r.t+=dt;var k=r.t/.6;if(k>=1)return false;cx.strokeStyle='rgba(255,255,255,'+(.85*(1-k)).toFixed(3)+')';cx.lineWidth=1.6;cx.beginPath();cx.ellipse(r.x,r.y,22*eo(k)+2,7*eo(k)+1,0,0,7);cx.stroke();return true});
  last=real;
- if(real>=EXIT)close();else requestAnimationFrame(frame);
+ if(real>=EXIT&&fadeAt<0)close();
+ if(fadeAt>=0){
+  /* ★ اندماج تدريجي بطبقات: السماء والجبال تذوب أولًا فتظهر سماء نفاف خلفها، ثم الأيقونة والاسم يرتفعان ويتلاشيان، ثم المطر */
+  var f=cl((now-fadeAt)/(FADE*1000));
+  var a=1-eio(pr(f,0,.6)),m=1-eio(pr(f,.25,.95)),r=1-eo(pr(f,.4,1));
+  $('nsL0').style.opacity=a;$('nsL1').style.opacity=a;$('nsL2').style.opacity=1-eio(pr(f,.1,.7));
+  $('nsStg').style.opacity=m;$('nsStg').style.transform='translate(-50%,calc(-50% - '+(eio(f)*18).toFixed(1)+'px)) scale('+(1-.05*eio(f)).toFixed(4)+')';
+  $('nsWd').style.opacity=1-eio(pr(f,.2,.85));$('nsWd').style.transform='translateY(-'+(eio(f)*14).toFixed(1)+'px)';
+  cv.style.opacity=r;
+  if(f>=1){done=true;if(el.parentNode)el.parentNode.removeChild(el);return;}
+ }
+ requestAnimationFrame(frame);
 }
 /* ★ صوت قطرتين — مولّد (بلا ملف)، هادئ، مع العرض الكامل فقط (مرة يوميًا)؛ يُطفأ من الإعدادات.
    إن منع النظام تشغيل الصوت قبل أي لمسة، نتجاوزه بصمت. */
@@ -2057,10 +2069,13 @@ function drops2(){
   if(AC.state==='suspended')AC.resume().then(function(){if(AC.state==='running')go()}).catch(function(){});else go();
  }catch(e){}
 }
-function close(){if(done)return;done=true;el.className='nsp gone';try{localStorage.setItem('splash_day',new Date().toDateString())}catch(e){}
- setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},600)}
+var fadeAt=-1;
+function close(){if(done||fadeAt>=0)return;fadeAt=performance.now();el.style.pointerEvents='none';el.style.background='transparent';
+ try{localStorage.setItem('splash_day',new Date().toDateString())}catch(e){}
+ if(MODE==='still')requestAnimationFrame(frame);
+ setTimeout(function(){if(!done){done=true;if(el.parentNode)el.parentNode.removeChild(el)}},FADE*1000+900);}
 window.NF_SPLASH_CLOSE=close;
-if(MODE==='still'){frame(performance.now())}else requestAnimationFrame(frame);
+requestAnimationFrame(frame);
 setTimeout(close,7000); /* أمان: لا تبقى الشاشة أبدًا لو توقفت الرسوم */
 })();
 </script>
