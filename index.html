@@ -1006,6 +1006,20 @@ input[type=range].tlr::-moz-range-thumb{width:22px;height:22px;border-radius:50%
 #splash .nsE{direction:ltr;font-size:clamp(13px,3.6vw,17px);font-weight:800;letter-spacing:.55em;padding-inline-start:.55em;color:#2C5DB0;margin-top:4px;opacity:0}
 #splash .nsT{font-size:clamp(12px,3.4vw,15px);font-weight:600;color:#45608c;margin-top:12px;opacity:0}
 #splash #nsFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#splash[data-ph="gold"] .nsSky{background:linear-gradient(180deg,#6E8FD6 0%,#F2B9A0 55%,#FFD8A0 100%)}
+#splash[data-ph="gold"] .nsDawn{background:linear-gradient(180deg,#2A3566 0%,#7A6FA8 55%,#F0A07A 100%)}
+#splash[data-ph="night"] .nsSky{background:linear-gradient(180deg,#0B1A3A 0%,#1A3266 55%,#2C4A86 100%)}
+#splash[data-ph="night"] .nsDawn{background:linear-gradient(180deg,#050B1C 0%,#0B1A3A 60%,#152A55 100%)}
+#splash[data-ph="night"] .nsWarm{background:radial-gradient(circle,rgba(140,170,255,.35),rgba(140,170,255,0) 68%)}
+#splash[data-ph="night"] .nsCl{opacity:.18}
+#splash[data-ph="night"] .nsMt path:first-of-type{fill:#22345F}
+#splash[data-ph="night"] .nsMt path:last-of-type{fill:#16264A}
+#splash[data-ph="night"] .nsA{color:#fff}
+#splash[data-ph="night"] .nsE{color:#E6B45E}
+#splash[data-ph="night"] .nsT{color:#AFC4EA}
+#splash[data-ph="gold"] .nsMt path:first-of-type{fill:#9A8FB8}
+#splash[data-ph="gold"] .nsMt path:last-of-type{fill:#6F6A9A}
+#splash.nsp.gone{transform:none;transition:opacity .7s ease}
 .cfeed{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
 .cf-sec{font-size:10.5px;font-weight:800;color:#e6b45e;margin:10px 0 6px;letter-spacing:.02em}
 .cf-sec:first-child{margin-top:0}
@@ -1979,6 +1993,9 @@ var RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch
 var seen=false;try{seen=localStorage.getItem('splash_day')===new Date().toDateString()}catch(e){}
 var MODE=RM?'still':(seen?'quick':'full');
 var EXIT={full:3.9,quick:1.25,still:.6}[MODE];
+/* لون السماء يتبع وقت المستخدم مثل خلفية نفاف: نهار · ساعة ذهبية · ليل — فتندمج البداية مع التطبيق */
+var HR=new Date().getHours(),PH=(HR>=19||HR<5)?'night':((HR<7||HR>=16)?'gold':'day');
+el.setAttribute('data-ph',PH);
 window.NF_SPLASH_MS=Math.round(EXIT*1000)+450;
 var en=false;try{var l=localStorage.getItem('lang');en=l==='en'||(!l&&!/^ar/i.test(navigator.language||''))}catch(e){}
 $('nsA').textContent=en?'NAFAF':'نفاف';$('nsE').textContent=en?'نفاف':'NAFAF';$('nsT').textContent=en?'Know before it rains':'اعرف قبل أن تمطر';
@@ -2010,7 +2027,7 @@ function frame(now){
  var sx=1+(t>2.9?(1-sq)*.22:0),sy=1-(t>2.9?(1-sq)*.18:0);
  var dtr='translate(404 790) scale('+(Math.max(grow,.001)*sx).toFixed(4)+' '+(Math.max(grow,.001)*sy).toFixed(4)+') translate(-404 -790) translate(0 '+(dy+fl*pr(t,3.2,3.8)).toFixed(1)+')';
  $('nsDrop').setAttribute('transform',dtr);$('nsGap').setAttribute('transform',dtr);
- if(t>=2.9&&!spawned){spawned=true;sRip.push({t:0})}
+ if(t>=2.9&&!spawned){spawned=true;sRip.push({t:0});drops2()}
  $('nsK1').setAttribute('opacity',cl(back(pr(t,3,3.45))).toFixed(3));$('nsK2').setAttribute('opacity',cl(back(pr(t,3.15,3.6))).toFixed(3));
  var dt=real-last,rh='';sRip=sRip.filter(function(r){r.t+=dt;return r.t<1.6});
  sRip.forEach(function(r){var k=r.t/1.6;rh+='<circle cx="404" cy="790" r="'+(40+k*520).toFixed(1)+'" fill="none" stroke="#fff" stroke-width="'+(10*(1-k)+2).toFixed(1)+'" opacity="'+(.7*(1-k)).toFixed(3)+'" transform="translate(512 542) scale(.74) translate(-540 -560)"/>'});
@@ -2018,11 +2035,27 @@ function frame(now){
  var k1=eo(pr(t,3.05,3.6)),k2=eo(pr(t,3.25,3.8)),k3=eo(pr(t,3.7,4.3));
  $('nsA').style.opacity=k1;$('nsA').style.transform='translateY('+((1-k1)*14).toFixed(1)+'px)';
  $('nsE').style.opacity=k2;$('nsE').style.transform='translateY('+((1-k2)*14).toFixed(1)+'px)';$('nsT').style.opacity=k3;
- cx.clearRect(0,0,W,H);cx.lineCap='round';cx.strokeStyle='rgba(55,120,225,.6)';cx.lineWidth=2.2;
+ cx.clearRect(0,0,W,H);cx.lineCap='round';cx.strokeStyle=PH==='night'?'rgba(175,210,255,.5)':'rgba(55,120,225,.6)';cx.lineWidth=2.2;
  parts=parts.filter(function(p){p.y+=p.vy;if(p.y>=p.ty){rips.push({x:p.x,y:p.ty,t:0});return false}cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-1.5,p.y-p.l);cx.stroke();return true});
  rips=rips.filter(function(r){r.t+=dt;var k=r.t/.6;if(k>=1)return false;cx.strokeStyle='rgba(255,255,255,'+(.85*(1-k)).toFixed(3)+')';cx.lineWidth=1.6;cx.beginPath();cx.ellipse(r.x,r.y,22*eo(k)+2,7*eo(k)+1,0,0,7);cx.stroke();return true});
  last=real;
  if(real>=EXIT)close();else requestAnimationFrame(frame);
+}
+/* ★ صوت قطرتين — مولّد (بلا ملف)، هادئ، مع العرض الكامل فقط (مرة يوميًا)؛ يُطفأ من الإعدادات.
+   إن منع النظام تشغيل الصوت قبل أي لمسة، نتجاوزه بصمت. */
+var AC=null;
+function drops2(){
+ if(MODE!=='full')return;
+ try{if(localStorage.getItem('splash_snd')==='0')return;}catch(e){}
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  var go=function(){[0,.26].forEach(function(d,j){var t0=AC.currentTime+.02+d,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+   f.type='lowpass';f.frequency.value=3200;o.type='sine';
+   o.frequency.setValueAtTime(j?1250:1500,t0);o.frequency.exponentialRampToValueAtTime(j?520:600,t0+.09);
+   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(j?.10:.14,t0+.006);g.gain.exponentialRampToValueAtTime(.0008,t0+.22);
+   o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+.25);});};
+  if(AC.state==='suspended')AC.resume().then(function(){if(AC.state==='running')go()}).catch(function(){});else go();
+ }catch(e){}
 }
 function close(){if(done)return;done=true;el.className='nsp gone';try{localStorage.setItem('splash_day',new Date().toDateString())}catch(e){}
  setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},600)}
@@ -12677,6 +12710,9 @@ h+='</div><div class="m-card"><div class="m-sec">'+pick('الوضع السينم
  '⚠️ الوميض خفيف ومتباعد؛ يُنصح بإبقائه مطفأً لمن لديه حساسية ضوئية. ويُحترم إعداد تقليل الحركة تلقائيًا.',
  '⚠️ Flashes are gentle and at least 7 s apart, but keep this off if you have photosensitivity. System reduce-motion is always respected.')+'</div>';
  }
+ h+='<div style="font-size:12px;font-weight:800;margin:12px 0 7px">'+pick('صوت قطرتين في شاشة البداية','صوت قطرتين في شاشة البداية','Two-drop sound on the launch screen')+'</div>';
+ var SSND=stGet('splash_snd')!=='0';
+ h+=optBtn(pick('بدون','بدون','Off'),!SSND,'data-ss="0"')+optBtn(pick('شغّل','شغّل','On'),SSND,'data-ss="1"');
  h+='<div class="m-grp">'+pick('بياناتي','بياناتي','My data')+'</div>';
  h+='</div><div class="m-card"><div class="m-sec">'+pick('حذف الحساب','حذف الحساب','Delete account')+'</div>';
  var L=LI(),i;
@@ -12749,6 +12785,8 @@ h+='</div><div class="m-card"><div class="m-sec">'+pick('الوضع السينم
  else if(b.hasAttribute('data-cin')){
  CINEMA=b.getAttribute('data-cin')==='1';stSet('cinema',CINEMA?'1':'0');
  if(CINEMA){if(TAB==='now')cinemaStart();}else cinemaStop();}
+ else if(b.hasAttribute('data-ss')){
+ stSet('splash_snd',b.getAttribute('data-ss'));}
  else if(b.hasAttribute('data-cs')){
  CIN_SOUND=b.getAttribute('data-cs')==='1';stSet('cin_sound',CIN_SOUND?'1':'0');
  if(CIN_SOUND){ensureAudio();if(cinemaAllowed())rainSoundStart();}else rainSoundStop();}
